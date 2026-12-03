@@ -674,10 +674,12 @@ public final class Ui {
 
     public static void svSquare(GuiGraphicsExtractor ctx, int x, int y, int w, int h,
                                 float hue, float s, float v, int ring) {
+        boolean own = Draw.openBatch(ctx, x, y, w, h, w);
         for (int i = 0; i < w; i++)
-            ctx.fillGradient(x + i, y, x + i + 1, y + h,
+            Draw.vgrad(ctx, x + i, y, 1, h,
                     Draw.opaque(McText.hsvRgb(hue, i / (float) (w - 1), 1f)),
                     Draw.opaque(0x000000));
+        if (own) Draw.batch(null);
         Draw.roundOutline(ctx, x - 1, y - 1, w + 2, h + 2, 1, Draw.opaque(LINE_IN));
         int kx = x + (int) (s * (w - 1)), ky = y + (int) ((1 - v) * (h - 1));
         Draw.roundOutline(ctx, kx - ring, ky - ring, ring * 2 + 1, ring * 2 + 1, ring,
@@ -687,9 +689,11 @@ public final class Ui {
     }
 
     public static void hueBar(GuiGraphicsExtractor ctx, int x, int y, int w, int h, float hue) {
+        boolean own = Draw.openBatch(ctx, x, y, w, h, w);
         for (int i = 0; i < w; i++)
             Draw.rect(ctx, x + i, y, 1, h,
                     Draw.opaque(McText.hsvRgb(i / (float) (w - 1), 1f, 1f)));
+        if (own) Draw.batch(null);
         Draw.roundOutline(ctx, x - 1, y - 1, w + 2, h + 2, 1, Draw.opaque(LINE_IN));
         int hx = x + (int) (hue * (w - 1));
         Draw.rect(ctx, hx - 1, y - 2, 3, h + 4, Draw.opaque(0x000000));
@@ -701,6 +705,7 @@ public final class Ui {
     public static void hsvSlider(GuiGraphicsExtractor ctx, int x, int y, int w, int h, int kind,
                                  float hue, float s, float v, boolean hot) {
         if (w <= 1 || h <= 0) return;
+        boolean own = Draw.openBatch(ctx, x, y, w, h, w);
         for (int i = 0; i < w; i++) {
             float t = i / (float) (w - 1);
             int rgb = switch (kind) {
@@ -710,6 +715,7 @@ public final class Ui {
             };
             Draw.rect(ctx, x + i, y, 1, h, Draw.opaque(rgb));
         }
+        if (own) Draw.batch(null);
         Draw.roundOutline(ctx, x - 1, y - 1, w + 2, h + 2, 1, Draw.opaque(LINE_IN));
         float t = kind == SL_HUE ? hue : kind == SL_SAT ? s : v;
         int kx = x + Math.round(t * (w - 1));

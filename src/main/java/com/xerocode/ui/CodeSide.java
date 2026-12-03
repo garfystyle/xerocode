@@ -1,6 +1,7 @@
 package com.xerocode.ui;
 
 import com.xerocode.Env;
+import com.xerocode.Settings;
 import com.xerocode.code.CodeFile;
 import com.xerocode.code.CodeProject;
 import java.util.List;
@@ -73,7 +74,8 @@ final class CodeSide {
         int by = top + 2;
         icon(ctx, Draw.PLUS, plusX(), by, mx, my);
         if (icon(ctx, Draw.UPLOAD, sendX(), by, mx, my))
-            ctx.setComponentTooltipForNextFrame(tr, List.of(Component.literal(SEND_ALL)), mx, my);
+            ctx.setComponentTooltipForNextFrame(tr, List.of(Component.literal(SEND_ALL + "  "
+                    + Settings.get().label(Settings.Hot.UPLOAD_ALL))), mx, my);
     }
 
     private boolean icon(GuiGraphicsExtractor ctx, String[] glyph, int bx, int by, int mx, int my) {

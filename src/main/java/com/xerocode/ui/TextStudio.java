@@ -763,9 +763,13 @@ public final class TextStudio implements Overlay {
         Ui.caption(ctx, tr, on ? "ЦВЕТА MINECRAFT" : "ЦВЕТА MINECRAFT · в этом режиме недоступны",
                 lx, absY(palY) - CAP, lw);
         int hotSw = on ? swatchAt(mouseX, mouseY) : -1;
-        for (int i = 0; i < McText.COLOURS.size(); i++)
+        int swatches = McText.COLOURS.size();
+        int palH = (swatches + palCols - 1) / palCols * (swH + SW_GAP) - SW_GAP;
+        boolean own = Draw.openBatch(ctx, lx, absY(palY), lw, palH, swatches * 32);
+        for (int i = 0; i < swatches; i++)
             Ui.swatch(ctx, swatchX(i), swatchY(i), swatchW(), swH, McText.COLOURS.get(i).rgb(), on,
                     i == hotSw);
+        if (own) Draw.batch(null);
 
         Ui.caption(ctx, tr, "СВОЙ ЦВЕТ", lx, absY(pickY) - CAP, lw);
         int sy = absY(pickY);

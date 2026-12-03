@@ -2,6 +2,7 @@ package com.xerocode.ui;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
@@ -48,6 +49,16 @@ public final class Draw {
 
     public static void batch(Batch b) { batch = b; }
     public static Batch batch() { return batch; }
+
+    public static boolean openBatch(GuiGraphicsExtractor ctx, int x, int y, int w, int h, int quads) {
+        if (batch != null || w <= 0 || h <= 0) return false;
+        ScreenRectangle scissor = ctx.scissorStack.peek();
+        ScreenRectangle box = new ScreenRectangle(x, y, w, h).transformMaxBounds(ctx.pose());
+        ScreenRectangle bounds = scissor == null ? box : scissor.intersection(box);
+        if (bounds == null) return false;
+        batch = Batch.open(ctx, scissor, bounds, quads);
+        return true;
+    }
 
     private static void quad(GuiGraphicsExtractor ctx, int x0, int y0, int x1, int y1, int top, int bottom) {
         if (batch != null) { batch.quad(x0, y0, x1, y1, top, bottom); return; }
@@ -166,10 +177,12 @@ public final class Draw {
 
     public static void hgrad(GuiGraphicsExtractor ctx, int x, int y, int w, int h, int left, int right) {
         if (w <= 0 || h <= 0) return;
+        boolean own = openBatch(ctx, x, y, w, h, w);
         for (int i = 0; i < w; i++) {
             int c = w == 1 ? left : mixArgb(left, right, i / (float) (w - 1));
             quad(ctx, x + i, y, x + i + 1, y + h, c, c);
         }
+        if (own) batch = null;
     }
 
     public static void roundVeil(GuiGraphicsExtractor ctx, int x, int y, int w, int h, int r,

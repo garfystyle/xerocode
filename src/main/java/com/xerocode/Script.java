@@ -671,7 +671,11 @@ public final class Script {
             new Moved(VARIABLE + "Объединить словари (старое)", null,
                     o -> o.has("v") && o.getAsJsonObject("v").has("2")),
             VARIABLE + "Очистить переменные",
-            new Moved(VARIABLE + "Очистить переменные (по именам)", null, o -> o.has("m")),
+            new Moved(VARIABLE + "Очистить переменные по имени", null, o -> o.has("m")),
+            VARIABLE + "Очистить переменные (по именам)",
+            new Moved(VARIABLE + "Очистить переменные по имени", null, o -> true),
+            VARIABLE + "Получить результат рейкаста",
+            new Moved(VARIABLE + "Получить результат рейкаста (старое)", null, o -> true),
             VARIABLE + "Получить значение словаря (старое)",
             new Moved(VARIABLE + "Получить значения словаря", null, o -> true));
 
@@ -683,18 +687,26 @@ public final class Script {
 
     private static Catalog.Action retiredBySid(Catalog.Action a, String sid) {
         if (a.deprecated) return a;
-        Catalog.Action bySid = Mapping.catalogAction(Mapping.action(sid));
+        Catalog.Action bySid = a.category != null && a.category.isEvent()
+                ? Mapping.event(sid) : Mapping.catalogAction(Mapping.action(sid));
         return bySid != null && bySid != a && !Catalog.namesakes(a).contains(bySid) ? bySid : a;
     }
 
-    private static Catalog.Action byServerId(String sid, boolean branch) {
+    private static Catalog.Action byServerId(String sid, boolean branch, boolean event) {
         if (branch) {
             Catalog.Action a = Mapping.elseFor(sid);
             if (a != null) return a;
         }
+        if (event) return Mapping.event(sid);
         Mapping.Act act = Mapping.action(sid);
         Catalog.Action a = Mapping.catalogAction(act);
         return a != null ? a : Mapping.event(sid);
+    }
+
+    private static boolean eventKey(String key) {
+        int bar = key.indexOf('|');
+        Catalog.Category c = bar < 0 ? null : Catalog.category(key.substring(0, bar));
+        return c != null && c.isEvent();
     }
 
     private static Catalog.Action namesake(Catalog.Action a, JsonObject o, String sid) {
@@ -776,7 +788,7 @@ public final class Script {
         Catalog.Action a = Catalog.byKey(key);
         boolean branch = key.startsWith(Catalog.ELSE_CATEGORY + "|");
         if (a != null && sid != null && !branch) a = retiredBySid(a, sid);
-        if (a == null && sid != null) a = byServerId(sid, branch);
+        if (a == null && sid != null) a = byServerId(sid, branch, eventKey(key));
         if (a != null && Catalog.namesakes(a).size() > 1) a = namesake(a, o, sid);
         if (a == null) {
             a = Catalog.unknownAction(sid == null ? key : sid);

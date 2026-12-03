@@ -41,18 +41,20 @@ public final class Pickers {
     }
 
     public static final class Entry {
-        public final String id, name, category, item, description;
+        public final String id, name, category, item, description, skin;
         public final List<String> extras;
         Entry(String id, String name, String category, String item, String description,
-              List<String> extras) {
+              List<String> extras, String skin) {
             this.id = id;
             this.name = name;
             this.category = category;
             this.item = item;
             this.description = description;
             this.extras = extras;
+            this.skin = skin;
         }
         public boolean has(String extra) { return extras.contains(extra); }
+        public ItemStack picture() { return Catalog.stackOf(item, false, skin); }
     }
 
     public static final List<Entry> SOUNDS = new ArrayList<>();
@@ -64,6 +66,8 @@ public final class Pickers {
     public static final Map<String, Integer> POTION_CATEGORIES = new LinkedHashMap<>();
 
     private static final Map<String, Entry> BY_ID = new HashMap<>();
+    private static final String SOUND_ITEM = "minecraft:nautilus_shell";
+    private static final String HEAD_ITEM = "minecraft:player_head";
 
     public static final String MOTION = "Движение", COLOR = "Цвет", SIZE = "Размер",
             MATERIAL = "Материал", TO_COLOR = "Цвет перехода";
@@ -97,15 +101,18 @@ public final class Pickers {
             if (root == null) return;
 
             if (root.has("sounds")) {
+                JsonArray heads = root.has("heads") ? root.getAsJsonArray("heads") : new JsonArray();
                 for (JsonElement ce : root.getAsJsonArray("sounds")) {
                     JsonObject co = ce.getAsJsonObject();
                     String cat = co.get("n").getAsString();
                     JsonArray list = co.getAsJsonArray("v");
+                    JsonArray faces = co.has("h") ? co.getAsJsonArray("h") : new JsonArray();
                     SOUND_CATEGORIES.put(cat, list.size());
-                    for (JsonElement se : list) {
-                        String id = se.getAsString();
-                        add(SOUNDS, new Entry("minecraft:" + id, id, cat, "minecraft:nautilus_shell",
-                                "", List.of()));
+                    for (int i = 0; i < list.size(); i++) {
+                        String id = list.get(i).getAsString();
+                        String skin = skin(heads, faces, i);
+                        add(SOUNDS, new Entry("minecraft:" + id, id, cat,
+                                skin.isEmpty() ? SOUND_ITEM : HEAD_ITEM, "", List.of(), skin));
                     }
                 }
             }
@@ -114,6 +121,10 @@ public final class Pickers {
         } catch (Exception e) {
             XeroCode.LOG.error("[xerocode] failed to read pickers.json", e);
         }
+    }
+
+    private static String skin(JsonArray heads, JsonArray faces, int i) {
+        return i < faces.size() ? heads.get(faces.get(i).getAsInt()).getAsString() : "";
     }
 
     private static void readList(JsonObject root, String key, List<Entry> out,
@@ -125,7 +136,7 @@ public final class Pickers {
             if (o.has("x")) for (JsonElement xe : o.getAsJsonArray("x")) extras.add(xe.getAsString());
             String cat = str(o, "c");
             Entry entry = new Entry(o.get("id").getAsString(), str(o, "n"), cat, str(o, "i"),
-                    str(o, "d"), extras);
+                    str(o, "d"), extras, "");
             add(out, entry);
             categories.merge(cat, 1, Integer::sum);
         }

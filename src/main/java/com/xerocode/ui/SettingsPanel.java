@@ -88,7 +88,7 @@ public final class SettingsPanel implements Overlay {
     private static List<KeyGroup> keyGroups() {
         List<KeyGroup> groups = new ArrayList<>(List.of(
                 new KeyGroup("ОСНОВНОЕ", List.of(Hot.OPEN, Hot.SETTINGS, Hot.MODE, Hot.SAVE,
-                        Hot.SAVE_TAB, Hot.LOAD, Hot.UPLOAD, Hot.UNDO, Hot.REDO)),
+                        Hot.SAVE_TAB, Hot.LOAD, Hot.UPLOAD, Hot.UPLOAD_ALL, Hot.UNDO, Hot.REDO)),
                 new KeyGroup("ПРАВКА", List.of(Hot.QUICK_ADD, Hot.COPY, Hot.COPY_ONE, Hot.CUT, Hot.CUT_ONE,
                         Hot.PASTE, Hot.DUPLICATE, Hot.DUP_ONE, Hot.WRAP, Hot.DELETE, Hot.DEL_STACK,
                         Hot.SELECT, Hot.RENAME)),

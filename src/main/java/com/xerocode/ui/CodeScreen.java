@@ -1244,7 +1244,7 @@ public final class CodeScreen extends Screen {
         command(out, "Проверить все файлы", "Ctrl+Shift+B", () -> build(null));
         command(out, "Файл в мир, заменив код", Settings.get().label(Settings.Hot.UPLOAD), () -> upload(area.file(), true));
         command(out, "Файл в мир, ничего не стирая", "", () -> upload(area.file(), false));
-        command(out, "Все файлы в мир, заменив код", "", () -> upload(null, true));
+        command(out, "Все файлы в мир, заменив код", Settings.get().label(Settings.Hot.UPLOAD_ALL), () -> upload(null, true));
         command(out, "Открыть JSON файлом или ссылкой", "", this::loadModule);
         command(out, "Код из мира", "", this::fromWorld);
         command(out, "Код с полотна", "", this::fromCanvas);
@@ -1961,6 +1961,10 @@ public final class CodeScreen extends Screen {
         }
         if (Settings.get().match(key, m) == Settings.Hot.UPLOAD) {
             upload(area.file(), true);
+            return true;
+        }
+        if (Settings.get().match(key, m) == Settings.Hot.UPLOAD_ALL) {
+            upload(null, true);
             return true;
         }
         if (Settings.get().match(key, m) == Settings.Hot.SETTINGS) {

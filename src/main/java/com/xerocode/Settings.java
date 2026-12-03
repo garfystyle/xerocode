@@ -66,6 +66,7 @@ public final class Settings {
         SAVE_TAB ("saveTab",   "Вкладку в файл",       GLFW.GLFW_KEY_U,      CTRL | SHIFT),
         LOAD     ("load",      "Загрузить json",       GLFW.GLFW_KEY_S,      CTRL | ALT),
         UPLOAD   ("upload",    "Сохранить на сервер",  GLFW.GLFW_KEY_S,      CTRL | SHIFT),
+        UPLOAD_ALL("uploadAll", "Все файлы кода на сервер", GLFW.GLFW_KEY_S,  CTRL | ALT | SHIFT),
         SEARCH   ("search",    "Поиск блока",          GLFW.GLFW_KEY_F,      CTRL),
         FIND     ("find",      "Поиск по коду",        GLFW.GLFW_KEY_F,      CTRL | SHIFT),
         FIT      ("fit",       "Показать всё",         GLFW.GLFW_KEY_0,      CTRL),

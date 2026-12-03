@@ -1665,7 +1665,7 @@ public final class ValueEditor implements Overlay {
             }
             case Value.SOUND -> {
                 Pickers.Entry e = Pickers.sound(v.sound);
-                drawEntryCard(ctx, e == null ? null : e.item, e == null ? "звук не выбран" : e.name,
+                drawEntryCard(ctx, e == null ? null : e.picture(), e == null ? "звук не выбран" : e.name,
                         e == null ? "" : e.category, "", "");
                 if (has("player")) {
                     player.select(v.sound);
@@ -2447,7 +2447,8 @@ public final class ValueEditor implements Overlay {
                 SoundPlayer browse = new SoundPlayer(tr, v, Values.color(Value.SOUND)).tuned();
                 browse.select(v.sound);
                 picker = new CatalogPicker(tr, screenW, screenH, "Звук",
-                        Values.color(Value.SOUND), items(Pickers.SOUNDS), Pickers.SOUND_CATEGORIES,
+                        Values.color(Value.SOUND), items(Pickers.SOUNDS, Pickers.Entry::picture),
+                        Pickers.SOUND_CATEGORIES,
                         v.sound, browse, id -> {
                             v.sound = id;
                             v.volume = browse.volume();
